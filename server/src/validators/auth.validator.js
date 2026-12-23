@@ -32,3 +32,18 @@ export const loginSchema = z.object({
         .min(1, "Password is required")
         .max(128, "Password cannot exceed 128 characters"),
 });
+
+export const googleAuthSchema = z.object({
+    credential: z
+        .string()
+        .trim()
+        .min(1, "Google credential is required")
+        .max(8192, "Google credential is too long"),
+});
+
+export const linkGoogleSchema = googleAuthSchema.extend({
+    password: z
+        .string()
+        .min(1, "Current password is required")
+        .max(128, "Password cannot exceed 128 characters"),
+});

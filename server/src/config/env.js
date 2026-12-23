@@ -20,6 +20,14 @@ const envSchema = z.object({
         .string()
         .regex(/^[1-9]\d*[smhd]$/, "Invalid JWT expiration")
         .default("1h"),
+
+    GOOGLE_CLIENT_ID: z
+        .string()
+        .trim()
+        .endsWith(
+            ".apps.googleusercontent.com",
+            "Invalid Google Client ID"
+        ),
 });
 
 const result = envSchema.safeParse(process.env);
