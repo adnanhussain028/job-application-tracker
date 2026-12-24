@@ -2,6 +2,8 @@ import express from "express";
 import prisma from "./lib/prisma.js";
 import authRoutes from "./routes/auth.routes.js";
 import cookieParser from "cookie-parser";
+import applicationRoutes from "./routes/application.routes.js";
+import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 
@@ -30,5 +32,9 @@ app.get("/api/health", async (req, res) => {
         });
     }
 });
+
+app.use("/api/applications", applicationRoutes);
+
+app.use(errorHandler);
 
 export default app;
