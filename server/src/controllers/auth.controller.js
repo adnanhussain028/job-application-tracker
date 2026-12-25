@@ -73,6 +73,7 @@ export const login = async (req, res) => {
                 id: user.id,
                 name: user.name,
                 email: user.email,
+                hasGoogleAccount: Boolean(user.googleId),
             },
         });
     } catch (error) {
@@ -149,6 +150,7 @@ export const googleAuth = async (req, res) => {
                     name,
                     email,
                     googleId,
+                    hasGoogleAccount: Boolean(user.googleId),
                 },
             });
         }
@@ -264,6 +266,12 @@ export const linkGoogle = async (req, res) => {
         return res.status(200).json({
             success: true,
             message: "Google account linked successfully",
+            user: {
+                id: user.id,
+                name: user.name,
+                email: user.email,
+                hasGoogleAccount: true,
+            }
         });
     } catch (error) {
         if(error.code === "P2002"){

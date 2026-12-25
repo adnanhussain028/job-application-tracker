@@ -42,6 +42,7 @@ export const authenticate = async (req, res, next) => {
                 id: true,
                 name: true,
                 email: true,
+                googleId: true,
                 createdAt: true,
             },
         });
@@ -53,7 +54,13 @@ export const authenticate = async (req, res, next) => {
             });
         }
 
-        req.user = user;
+        req.user = {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            createdAt: user.createdAt,
+            hasGoogleAccount: Boolean(user.googleId),
+        };
 
         next();
     } catch (error) {
