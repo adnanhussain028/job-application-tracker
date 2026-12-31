@@ -1,17 +1,18 @@
+import { saveApplication } from "../utils/applicationDuplicates.js";
 import prisma from "../lib/prisma.js";
 import { prepareApplicationData } from "../utils/application.utils.js";
+import { Prisma } from "../generated/prisma/client.ts";
 
 // CREATE APPLICATION
 export const createApplication = async (req, res, next) => {
     try {
         const data = prepareApplicationData(req.body);
 
-        const application = await prisma.applications.create({
-            data: {
-                ...data,
-                userId: req.user.id,
-            },
-        });
+        const { application, conflict } = await saveApplication(
+          prisma, req.user.id, null, data,
+          req.get("X-Confirm-Similar") === "true"
+        );
+        if (conflict) return res.status(409).json(conflict);
 
         return res.status(201).json({
             success: true,
@@ -37,62 +38,90 @@ export const getApplications = async (req, res, next) => {
 
         const skip = (page - 1) * limit;
 
-        const where = {
-            userId: req.user.id,
-        };
+        // Ownership verification
+        const conditions = [
+            Prisma.sql`"userId" = ${req.user.id}::uuid`,
+        ];
 
-        // Searching
+        // Case-insensitive searching
         if (search) {
             const searchTerm = search.replace(/[\\%_]/g, "\\$&");
 
-            where.OR = [
-                {
-                    company: {
-                        contains: searchTerm,
-                        mode: "insensitive",
-                    },
-                },
-                {
-                    position: {
-                        contains: searchTerm,
-                        mode: "insensitive",
-                    },
-                },
-                {
-                    location: {
-                        contains: searchTerm,
-                        mode: "insensitive",
-                    },
-                },
-            ];
+            const pattern = `%${searchTerm}%`;
+
+            conditions.push(
+                Prisma.sql`(
+          "company" ILIKE ${pattern}
+          OR "position" ILIKE ${pattern}
+          OR "location" ILIKE ${pattern}
+        )`
+            );
         }
 
         // Status filtering
         if (status) {
-            where.status = status;
+            conditions.push(
+                Prisma.sql`"status" = ${status}::"ApplicationStatus"`
+            );
         }
 
-        // Sorting and pagination
-        const [applications, total] = await prisma.$transaction(
-            [
-                prisma.applications.findMany({
-                    where,
-                    orderBy: [
-                        { [sortBy]: order },
-                        { id: "asc" },
-                    ],
-                    skip,
-                    take: limit,
-                }),
+        const whereClause = Prisma.join(conditions, " AND ");
 
-                prisma.applications.count({
-                    where,
-                }),
-            ],
-            {
-                isolationLevel: "RepeatableRead",
-            }
-        );
+        // Allowed sorting columns
+        const sortColumns = {
+            company: Prisma.sql`LOWER("company")`,
+            position: Prisma.sql`LOWER("position")`,
+            location: Prisma.sql`LOWER("location")`,
+            status: Prisma.sql`"status"`,
+            appliedDate: Prisma.sql`"appliedDate"`,
+            createdAt: Prisma.sql`"createdAt"`,
+            updatedAt: Prisma.sql`"updatedAt"`,
+        };
+
+        const sortColumn = sortColumns[sortBy];
+
+        const sortDirection =
+            order === "asc"
+                ? Prisma.sql`ASC`
+                : Prisma.sql`DESC`;
+
+        // Fetch applications and total count
+        const [applications, countResult] =
+            await prisma.$transaction(
+                [
+                    prisma.$queryRaw`
+            SELECT
+              "id",
+              "company",
+              "position",
+              "location",
+              "status"::text AS "status",
+              "appliedDate",
+              "jobUrl",
+              "userId",
+              "createdAt",
+              "updatedAt"
+            FROM "Applications"
+            WHERE ${whereClause}
+            ORDER BY
+              ${sortColumn} ${sortDirection} NULLS LAST,
+              "id" ASC
+            LIMIT ${limit}
+            OFFSET ${skip}
+          `,
+
+                    prisma.$queryRaw`
+            SELECT COUNT(*) AS total
+            FROM "Applications"
+            WHERE ${whereClause}
+          `,
+                ],
+                {
+                    isolationLevel: "RepeatableRead",
+                }
+            );
+
+        const total = Number(countResult[0].total);
 
         const totalPages = Math.ceil(total / limit);
 
@@ -144,13 +173,11 @@ export const updateApplication = async (req, res, next) => {
 
         const data = prepareApplicationData(req.body);
 
-        const application = await prisma.applications.update({
-            where: {
-                id,
-                userId: req.user.id,
-            },
-            data,
-        });
+        const { application, conflict } = await saveApplication(
+          prisma, req.user.id, id, data,
+          req.get("X-Confirm-Similar") === "true"
+        );
+        if (conflict) return res.status(409).json(conflict);
 
         return res.status(200).json({
             success: true,
