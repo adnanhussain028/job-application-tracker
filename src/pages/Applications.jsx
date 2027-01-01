@@ -1,5 +1,8 @@
 import SimilarApplicationDialog from "@/components/applications/SimilarApplicationDialog";
 import { useState, useEffect } from "react";
+
+import { useLocation, useNavigate } from "react-router-dom";
+
 import {
   Plus,
   Search,
@@ -149,8 +152,13 @@ function Applications() {
   const [statusFilter, setStatusFilter] = useState("All");
   const debouncedSearch = useDebounce(searchQuery, 400);
 
-  const [isSheetOpen, setIsSheetOpen] = useState(false);
-  const [formData, setFormData] = useState({ initialFormData });
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  const [isSheetOpen, setIsSheetOpen] = useState(
+    location.state?.openForm === true
+  );
+  const [formData, setFormData] = useState( initialFormData );
 
   const [editingApplicationId, setEditingApplicationId] = useState(null);
 
@@ -239,6 +247,22 @@ function Applications() {
     order,
     refreshKey,
   ]);
+
+  useEffect(() => {
+      if (location.state?.openForm) {
+          navigate(
+              {
+                  pathname: location.pathname,
+                  search: location.search,
+                  hash: location.hash,
+              },
+              {
+                  replace: true,
+                  state: null,
+              }
+          );
+      }
+  }, [location, navigate]);
 
   const handleInputChange = (event) => {
     const { name, value } = event.target;

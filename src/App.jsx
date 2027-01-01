@@ -7,10 +7,15 @@ import PublicRoute from "./routes/PublicRoute";
 
 import Dashboard from "./pages/Dashboard";
 import Applications from "./pages/Applications";
-import Analytics from "./pages/Analytics";
+
+import { lazy, Suspense } from "react";
+import AnalyticsSkeleton from "./components/analytics/AnalyticsSkeleton";
+
 import Settings from "./pages/Settings";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
+
+const Analytics = lazy(() => import("./pages/Analytics"));
 
 function App() {
   return (
@@ -26,7 +31,16 @@ function App() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/applications" element={<Applications />} />
-          <Route path="/analytics" element={<Analytics />} />
+
+          <Route
+              path="/analytics"
+              element={
+                  <Suspense fallback={<AnalyticsSkeleton />}>
+                      <Analytics />
+                  </Suspense>
+              }
+          />
+
           <Route path="/settings" element={<Settings />} />
         </Route>
       </Route>
