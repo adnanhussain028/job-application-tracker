@@ -1,15 +1,26 @@
 import prisma from "../lib/prisma.js";
 
+import {
+    upcomingInterviews,
+} from "../utils/interviewSchedule.js";
+
 export const getDashboard = async (req, res, next) => {
     try {
         const userId = req.user.id;
 
-        const [statusCounts, recentApplications] = await Promise.all([
+        const [
+            statusCounts,
+            recentApplications,
+            upcoming,
+        ] = await Promise.all([
+
             prisma.applications.groupBy({
                 by: ["status"],
+
                 where: {
                     userId,
                 },
+
                 _count: {
                     _all: true,
                 },
@@ -19,11 +30,14 @@ export const getDashboard = async (req, res, next) => {
                 where: {
                     userId,
                 },
+
                 orderBy: [
-                    { createdAt: "desc"},
-                    { id : "desc"},
+                    { createdAt: "desc" },
+                    { id: "desc" },
                 ],
+
                 take: 5,
+
                 select: {
                     id: true,
                     company: true,
@@ -34,6 +48,8 @@ export const getDashboard = async (req, res, next) => {
                     createdAt: true,
                 },
             }),
+
+            upcomingInterviews(prisma, userId),
         ]);
 
         const counts = {
@@ -54,6 +70,7 @@ export const getDashboard = async (req, res, next) => {
 
         return res.status(200).json({
             success: true,
+
             stats: {
                 totalApplications,
                 pendingResponses: counts.Applied,
@@ -61,8 +78,12 @@ export const getDashboard = async (req, res, next) => {
                 offers: counts.Offer,
                 rejected: counts.Rejected,
             },
+
             recentApplications,
+
+            upcomingInterviews: upcoming,
         });
+
     } catch (error) {
         next(error);
     }

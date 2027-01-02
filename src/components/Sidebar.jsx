@@ -5,6 +5,7 @@ import {
     ChartNoAxesCombined,
     Settings,
     Briefcase,
+    CalendarDays,
 } from "lucide-react";
 
 const navItems = [
@@ -17,6 +18,11 @@ const navItems = [
         name: "Applications",
         path: "/applications",
         icon: BriefcaseBusiness,
+    },
+    {
+    name: "Interviews",
+    path: "/interviews",
+    icon: CalendarDays,
     },
     {
         name: "Analytics",

@@ -6,6 +6,7 @@ import applicationRoutes from "./routes/application.routes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import analyticsRoutes from "./routes/analytics.routes.js";
+import interviewRoutes from "./routes/interview.routes.js";
 
 const app = express();
 
@@ -40,6 +41,8 @@ app.use("/api/applications", applicationRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 
 app.use("/api/analytics", analyticsRoutes);
+
+app.use("/api/interviews", interviewRoutes);
 
 app.use(errorHandler);
 

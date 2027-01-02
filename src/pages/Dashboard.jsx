@@ -6,6 +6,8 @@ import DashboardSkeleton from "@/components/dashboard/DashboardSkeleton";
 import useAuth from "@/hooks/useAuth";
 import { getDashboard } from "@/api/dashboard.api";
 
+import UpcomingInterviews from "@/components/dashboard/UpcomingInterviews";
+
 import {
     BriefcaseBusiness,
     CalendarDays,
@@ -204,6 +206,11 @@ function Dashboard() {
                     );
                 })}
             </section>
+
+            {/* Upcoming interviews */}
+            <UpcomingInterviews
+                interviews={dashboard.upcomingInterviews}
+            />
 
             {/* Recent activity */}
             <section>
