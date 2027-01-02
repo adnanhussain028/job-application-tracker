@@ -993,7 +993,10 @@ function Applications() {
               <span className="font-semibold text-foreground">
                 {applicationToDelete?.company}
               </span>
-              ? This action cannot be undone.
+              ? All interviews associated with this application,
+                including their preparation notes and feedback,
+                will also be permanently deleted. This action
+                cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
 

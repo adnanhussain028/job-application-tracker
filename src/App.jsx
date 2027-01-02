@@ -15,6 +15,8 @@ import Settings from "./pages/Settings";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 
+import Interviews from "./pages/Interviews";
+
 const Analytics = lazy(() => import("./pages/Analytics"));
 
 function App() {
@@ -31,6 +33,8 @@ function App() {
         <Route element={<MainLayout />}>
           <Route path="/" element={<Dashboard />} />
           <Route path="/applications" element={<Applications />} />
+
+          <Route path="/interviews" element={<Interviews />} />
 
           <Route
               path="/analytics"

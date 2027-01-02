@@ -32,6 +32,28 @@ enum ApplicationStatus {
   Offer
 }
 
+enum InterviewType {
+  Screening
+  OnlineAssessment
+  Technical
+  SystemDesign
+  Managerial
+  HR
+  Other
+}
+
+enum InterviewMode {
+  Online
+  InPerson
+  Phone
+}
+
+enum InterviewStatus {
+  Scheduled
+  Completed
+  Cancelled
+}
+
 model Applications {
   id          String            @id @default(uuid()) @db.Uuid
   company     String
@@ -47,5 +69,31 @@ model Applications {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  interviews Interview[]
+
   @@index([userId])
+}
+
+model Interview {
+  id          String          @id @default(uuid()) @db.Uuid
+  title       String
+  type        InterviewType
+  mode        InterviewMode
+  scheduledAt DateTime        @db.Timestamptz(3)
+  duration    Int             @default(60)
+  status      InterviewStatus @default(Scheduled)
+  meetingLink String?
+  location    String?
+  notes       String?
+  feedback    String?
+
+  applicationId String       @db.Uuid
+  application   Applications @relation(fields: [applicationId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([applicationId])
+  @@index([scheduledAt])
+  @@index([status])
 }
